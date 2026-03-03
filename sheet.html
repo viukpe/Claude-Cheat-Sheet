@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code · CLI Cheatsheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #11141c;
+    --surface2: #181d28;
+    --border: #1e2535;
+    --accent: #e07b54;
+    --accent2: #5bb8f5;
+    --accent3: #a78bfa;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.7;
+    padding: 48px 24px 100px;
+  }
+
+  /* ── PAGE WRAPPER ── */
+  .page { max-width: 780px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .header {
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .header h1 span { color: var(--accent); }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 56px;
+  }
+
+  .section-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── BLOCK (replaces card) ── */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .block-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .block-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 6px;
+  }
+
+  .block-body { padding: 18px 20px; }
+
+  .block-desc {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; }
+
+  tr { border-bottom: 1px solid var(--border); }
+  tr:last-child { border-bottom: none; }
+
+  td {
+    padding: 10px 0;
+    vertical-align: top;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  td:first-child {
+    width: 38%;
+    padding-right: 20px;
+    white-space: nowrap;
+  }
+
+  td:last-child { color: var(--muted); }
+
+  .row-highlight td { background: rgba(74,222,128,0.04); }
+  .row-highlight td:first-child code { color: var(--green); }
+
+  /* ── CODE ── */
+  code {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    overflow-x: auto;
+    line-height: 1.8;
+    white-space: pre;
+  }
+
+  .cm { color: var(--muted); }
+
+  /* ── KBD ── */
+  kbd {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+    box-shadow: 0 1px 0 var(--border);
+    white-space: nowrap;
+  }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .tag-danger  { background: rgba(239,68,68,0.15);   color: #f87171;        border: 1px solid rgba(239,68,68,0.25); }
+  .tag-info    { background: rgba(91,184,245,0.12);  color: var(--accent2);  border: 1px solid rgba(91,184,245,0.2); }
+  .tag-purple  { background: rgba(167,139,250,0.12); color: var(--accent3);  border: 1px solid rgba(167,139,250,0.2); }
+  .tag-green   { background: rgba(74,222,128,0.1);   color: var(--green);    border: 1px solid rgba(74,222,128,0.2); }
+  .tag-orange  { background: rgba(224,123,84,0.12);  color: var(--accent);   border: 1px solid rgba(224,123,84,0.2); }
+
+  /* ── SYNTAX BAR ── */
+  .syntax-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .syntax-bar strong { color: var(--accent); font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* ── MODE PILLS ── */
+  .mode-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mode-row:last-child { border-bottom: none; }
+  .mode-label { min-width: 160px; }
+  .mode-desc { color: var(--muted); font-size: 13.5px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 2;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <h1>Claude Code <span>CLI</span><br>Cheatsheet</h1>
+  <p>Complete reference for commands, flags, slash commands, input modes, configuration, and workflows.</p>
+  <div class="badges">
+    <div class="badge"><span class="dot"></span> Up to date Feb 2026</div>
+    <div class="badge">code.claude.com/docs</div>
+  </div>
+</div>
+
+
+<!-- ══ LAUNCH MODES ══ -->
+<div class="section">
+  <div class="section-title">Launch Modes</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🚀 Starting Claude Code</div></div>
+    <div class="block-body">
+      <p class="block-desc">You can start Claude Code in a few different ways depending on what you need. The most common is just running <code>claude</code> to enter an interactive session. Print mode (<code>-p</code>) is for scripts — it responds once and exits immediately without opening a REPL.</p>
+      <table>
+        <tr><td><code>claude</code></td><td>Start an interactive REPL session in your current directory</td></tr>
+        <tr><td><code>claude "query"</code></td><td>Start an interactive session and send an opening message right away</td></tr>
+        <tr><td><code>claude -p "query"</code></td><td>Print mode — get a response and exit immediately, no interactive session. Good for scripts and piping.</td></tr>
+        <tr><td><code>claude -c</code></td><td>Re-open your most recent conversation exactly where you left off</td></tr>
+        <tr><td><code>claude -c -p "query"</code></td><td>Continue the most recent conversation in print mode — useful for automated multi-turn workflows</td></tr>
+        <tr><td><code>claude -r &lt;id&gt; "query"</code></td><td>Resume a specific past session by its session ID</td></tr>
+        <tr><td><code>claude mcp</code></td><td>Open the MCP server configuration tool</td></tr>
+        <tr><td><code>claude update</code></td><td>Update Claude Code to the latest version</td></tr>
+        <tr><td><code>claude --version</code></td><td>Print the currently installed version number</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📥 Piping &amp; Scripting</div></div>
+    <div class="block-body">
+      <p class="block-desc">You can pipe the output of any shell command directly into Claude using <code>|</code> combined with print mode (<code>-p</code>). Claude reads from stdin, processes it, then exits. This makes it easy to weave Claude into shell scripts, CI pipelines, or one-liners — no interactive session needed.</p>
+      <table>
+        <tr><td><code>cat logs.txt | claude -p "find errors"</code></td><td>Feed a file's contents to Claude for analysis</td></tr>
+        <tr><td><code>git log --oneline | claude -p "summarize"</code></td><td>Summarize recent commits from git history</td></tr>
+        <tr><td><code>ls -la | claude -p "explain structure"</code></td><td>Have Claude describe what's in a directory</td></tr>
+      </table>
+      <pre><span class="cm"># Save Claude's response as a JSON file</span>
+claude -p "analyze codebase" \
+  --output-format json > analysis.json
+
+<span class="cm"># Pipe a git diff and append Claude's summary to a changelog</span>
+git diff HEAD | claude -p \
+  "write a changelog entry for these changes" >> CHANGELOG.md</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ CLI FLAGS ══ -->
+<div class="section">
+  <div class="section-title">CLI Flags</div>
+
+  <div class="syntax-bar">
+    <strong>Syntax</strong> &nbsp; <code>claude [flags] "your prompt"</code> &nbsp;·&nbsp; e.g. <code>claude --model opus --verbose "explain this file"</code><br>
+    <span style="color:var(--yellow);">⚠ Flags only apply to that single launch — they reset when you close the session. To make settings permanent, use <code>/config</code> inside a session or edit your <code>settings.json</code>.</span>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📋 Session &amp; Context</div></div>
+    <div class="block-body">
+      <table>
+        <tr><td><code>--continue, -c</code></td><td>Load your most recent conversation from the current directory</td></tr>
+        <tr><td><code>--resume, -r &lt;id&gt;</code></td><td>Resume a specific past session by its ID (you can find IDs in <code>~/.claude/</code>)</td></tr>
+        <tr><td><code>--fork-session</code></td><td>When resuming, create a brand-new session ID instead of continuing the original — useful for branching off from a checkpoint</td></tr>
+        <tr><td><code>--session-id &lt;uuid&gt;</code></td><td>Assign a specific UUID to this session, so you can reference it later</td></tr>
+        <tr><td><code>--add-dir &lt;path&gt;</code></td><td>Give Claude access to additional directories beyond the current one. Can be repeated for multiple paths.</td></tr>
+        <tr><td><code>--max-turns &lt;n&gt;</code></td><td>Cap the number of back-and-forth turns Claude can take in non-interactive (print) mode</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🎛️ Model &amp; Output <span class="block-subtitle">— applies to this launch only</span></div></div>
+    <div class="block-body">
+      <p class="block-desc">These flags control which model runs and how its output is formatted. They reset every launch — use <code>/model</code> or <code>/config</code> to make a model choice stick permanently.</p>
+      <table>
+        <tr><td><code>--model &lt;name&gt;</code></td><td>Choose which model to use: <code>sonnet</code>, <code>opus</code>, <code>haiku</code>, or a full model string like <code>claude-opus-4-5-20250929</code></td></tr>
+        <tr><td><code>--output-format</code></td><td>How Claude formats its response in print mode: <code>text</code> (default, plain string) · <code>json</code> (response + metadata) · <code>stream-json</code> (events streamed as they arrive)</td></tr>
+        <tr><td><code>--input-format</code></td><td>How to interpret stdin when piping input in: <code>text</code> (default) or <code>stream-json</code></td></tr>
+        <tr><td><code>--verbose</code></td><td>Show the full turn-by-turn output, including tool calls and reasoning, as they happen in real time</td></tr>
+        <tr><td><code>--debug [categories]</code></td><td>Enable debug-level logging. Optionally filter by category e.g. <code>"api,mcp"</code> or negate with <code>"!statsig"</code></td></tr>
+        <tr><td><code>--fallback-model &lt;name&gt;</code></td><td>Automatically switch to this model if the primary model is overloaded. Print mode only.</td></tr>
+        <tr><td><code>--json-schema &lt;schema&gt;</code></td><td>Force Claude's final answer to validate against a provided JSON Schema. Print mode only.</td></tr>
+        <tr><td><code>--include-partial-messages</code></td><td>Emit in-progress streaming events before the response is complete. Requires <code>--output-format stream-json</code>.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🔒 Permissions &amp; Tools</div></div>
+    <div class="block-body">
+      <p class="block-desc">By default Claude asks for permission before running each tool (writing files, running bash commands, etc.). These flags let you pre-approve or pre-block specific tools at launch time so Claude doesn't have to stop and ask.</p>
+      <table>
+        <tr><td><code>--allowedTools</code></td><td>List of tools Claude can use without asking for permission first. Accepts multiple values.</td></tr>
+        <tr><td><code>--disallowedTools</code></td><td>List of tools Claude is blocked from using entirely, even if it would normally ask</td></tr>
+        <tr><td><code>--tools</code></td><td>Set the complete list of available tools for this session. Use <code>""</code> to disable all tools, or <code>"default"</code> to enable everything.</td></tr>
+        <tr><td><code>--permission-mode</code></td><td>Start Claude in a named permission mode, e.g. <code>plan</code> to begin in read-only plan mode</td></tr>
+        <tr><td><code>--permission-prompt-tool</code></td><td>Specify an MCP tool that handles permission prompts programmatically, instead of asking the user interactively</td></tr>
+        <tr><td><code>--dangerously-skip-permissions</code></td><td><span class="tag tag-danger">Danger</span> Bypasses all permission prompts entirely. Only use in fully sandboxed environments with no internet access.</td></tr>
+      </table>
+      <pre><span class="cm"># Allow git read commands and file reads, block destructive bash</span>
+claude --allowedTools "Bash(git log:*)" "Bash(git diff:*)" "Read" \
+       --disallowedTools "Bash(rm:*)" "Bash(sudo:*)"
+
+<span class="cm"># Only give Claude access to these three tools</span>
+claude --tools "Bash,Edit,Read"</pre>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">✏️ System Prompt Flags</div></div>
+    <div class="block-body">
+      <p class="block-desc">These three flags let you customise the instructions Claude follows. The important distinction is whether you're <em>adding</em> to Claude's default behaviour or <em>replacing</em> it entirely. Appending is almost always safer.</p>
+      <table>
+        <tr class="row-highlight"><td><code>--append-system-prompt</code></td><td><span class="tag tag-green">Recommended</span> Adds your instructions on top of Claude's defaults, so all built-in Claude Code behaviours still work normally</td></tr>
+        <tr><td><code>--system-prompt</code></td><td>Completely replaces the system prompt — Claude's built-in instructions are wiped. Use only when you need full control.</td></tr>
+        <tr><td><code>--system-prompt-file</code></td><td>Same as <code>--system-prompt</code> but loads the prompt text from a file. Print mode only. Good for version-controlled prompt templates.</td></tr>
+      </table>
+      <pre><span class="cm"># Add a rule without breaking anything else</span>
+claude --append-system-prompt "Always respond in TypeScript"
+
+<span class="cm"># Start completely fresh with your own instructions</span>
+claude --system-prompt "You are a strict Python code reviewer"
+
+<span class="cm"># Load a prompt from a file (print mode only)</span>
+claude -p --system-prompt-file ./prompts/reviewer.txt "Review this PR"</pre>
+      <p style="color:var(--muted);font-size:13px;margin-top:10px;">⚠️ <code>--system-prompt</code> and <code>--system-prompt-file</code> cannot be used together.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🔧 MCP, Agents &amp; Settings</div></div>
+    <div class="block-body">
+      <table>
+        <tr><td><code>--mcp-config &lt;file&gt;</code></td><td>Load MCP server definitions from a JSON config file at launch</td></tr>
+        <tr><td><code>--strict-mcp-config</code></td><td>Use only the MCP servers defined in <code>--mcp-config</code>, ignoring all other configured MCP sources</td></tr>
+        <tr><td><code>--settings &lt;path|json&gt;</code></td><td>Load extra settings from a JSON file path or an inline JSON string</td></tr>
+        <tr><td><code>--setting-sources</code></td><td>Control which settings layers are loaded. Comma-separated: <code>user</code>, <code>project</code>, <code>local</code></td></tr>
+        <tr><td><code>--plugin-dir &lt;dir&gt;</code></td><td>Load plugins from a directory for this session only. Can be repeated for multiple directories.</td></tr>
+        <tr><td><code>--agent &lt;name&gt;</code></td><td>Start the session using a specific named agent configuration instead of the default</td></tr>
+        <tr><td><code>--agents &lt;json&gt;</code></td><td>Dynamically define one or more subagents inline as a JSON object (see Subagents section below)</td></tr>
+        <tr><td><code>--betas &lt;header&gt;</code></td><td>Pass beta feature headers to the API. Only available when using an API key directly.</td></tr>
+        <tr><td><code>--ide</code></td><td>Automatically connect to an IDE on startup if exactly one valid IDE integration is available</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🤖 Subagents — <code>--agents</code> JSON Format</div></div>
+    <div class="block-body">
+      <p class="block-desc">Subagents are specialised Claude instances you can define inline. Each one gets its own system prompt, tool access, and model. Claude will automatically delegate to them when the task matches their description.</p>
+      <table>
+        <tr><td><code>description</code></td><td><span class="tag tag-danger">Required</span> Natural language description of when this subagent should be invoked</td></tr>
+        <tr><td><code>prompt</code></td><td><span class="tag tag-danger">Required</span> The system prompt that shapes this subagent's behaviour</td></tr>
+        <tr><td><code>tools</code></td><td>Array of tools this subagent can use. If omitted, it inherits all available tools.</td></tr>
+        <tr><td><code>model</code></td><td>Which model to use: <code>sonnet</code>, <code>opus</code>, or <code>haiku</code>. Defaults to the session's default model if omitted.</td></tr>
+      </table>
+      <pre>claude --agents '{
+  "reviewer": {
+    "description": "Invoked automatically after code changes to review quality",
+    "prompt": "You are a senior code reviewer. Focus on security, performance, and maintainability.",
+    "tools": ["Read", "Grep", "Glob"],
+    "model": "sonnet"
+  },
+  "debugger": {
+    "description": "Called when there are errors or failing tests to investigate",
+    "prompt": "You are an expert debugger. Identify root causes and suggest minimal fixes."
+  }
+}'</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ SLASH COMMANDS ══ -->
+<div class="section">
+  <div class="section-title">Slash Commands — Complete List</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">⌨️ All Built-in Slash Commands</div></div>
+    <div class="block-body">
+      <p class="block-desc">Slash commands are typed directly into the Claude Code prompt during an interactive session. They control session behaviour, manage context, switch settings, and more. Run <code>/help</code> at any time to see the full list for your installed version, including any custom commands you've added.</p>
+      <table>
+        <tr class="row-highlight"><td><code>/init</code></td><td>Analyse the current project and auto-generate a <code>CLAUDE.md</code> memory file with build commands, conventions, and structure. Run once per repo, then refine the file manually over time.</td></tr>
+        <tr><td><code>/help</code></td><td>Show all available commands, including your custom slash commands and any MCP-provided ones</td></tr>
+        <tr><td><code>/clear</code></td><td>Wipe the current conversation history and start fresh. Your <code>CLAUDE.md</code> file and project files are not affected.</td></tr>
+        <tr><td><code>/compact [instructions]</code></td><td>Ask Claude to summarise the conversation history so far, freeing up context window space while preserving the key decisions and context. You can pass optional instructions to focus what gets kept.</td></tr>
+        <tr><td><code>/context</code></td><td>Show which files and conversations are currently loaded in context, and how much of the context window is being used</td></tr>
+        <tr><td><code>/cost</code></td><td>Display the total token spend and elapsed time for the current session</td></tr>
+        <tr><td><code>/config</code></td><td>Open an interactive settings panel where you can change permissions, default model, appearance, and more. Changes made here are saved permanently.</td></tr>
+        <tr><td><code>/model</code></td><td>Switch to a different Claude model mid-session without restarting</td></tr>
+        <tr><td><code>/memory</code></td><td>View or directly edit the contents of your <code>CLAUDE.md</code> memory file</td></tr>
+        <tr><td><code>/permissions</code></td><td>Interactively review and adjust which tools Claude is allowed or blocked from using</td></tr>
+        <tr><td><code>/allowed-tools</code></td><td>Specifically configure the tool allowlist for the current session interactively</td></tr>
+        <tr><td><code>/status</code></td><td>Show a summary of the current session state: model, tools, context usage</td></tr>
+        <tr><td><code>/doctor</code></td><td>Run a health check on your Claude Code installation — checks Node version, auth, and configuration</td></tr>
+        <tr><td><code>/login</code></td><td>Authenticate with Anthropic — opens a browser if you're using a subscription plan</td></tr>
+        <tr><td><code>/logout</code></td><td>Sign out of the current Anthropic account</td></tr>
+        <tr><td><code>/resume</code></td><td>Resume a previous conversation. Opens a picker if no session ID is provided.</td></tr>
+        <tr><td><code>/rewind</code></td><td>Open the checkpoint rewind menu — lets you roll back to a previous file state without losing anything</td></tr>
+        <tr><td><code>/add-dir &lt;path&gt;</code></td><td>Add an additional working directory to the current session so Claude can read and write files there</td></tr>
+        <tr><td><code>/agents</code></td><td>Create, list, and manage subagent configurations for the current project</td></tr>
+        <tr><td><code>/mcp</code></td><td>Access MCP server management — add, remove, or inspect connected MCP servers</td></tr>
+        <tr><td><code>/hooks</code></td><td>Configure automation hooks that run shell commands before or after Claude uses certain tools</td></tr>
+        <tr><td><code>/ide</code></td><td>Manage IDE integrations — connect or disconnect VS Code, JetBrains, etc.</td></tr>
+        <tr><td><code>/sandbox</code></td><td>Manage the sandbox environment for isolated command execution</td></tr>
+        <tr><td><code>/vim</code></td><td>Toggle vim-style keybindings for editing your prompt input</td></tr>
+        <tr><td><code>/terminal-setup</code></td><td>Install terminal shortcuts like Shift+Enter for multi-line input in iTerm2 and VS Code terminal</td></tr>
+        <tr><td><code>/install-github-app</code></td><td>Set up the Claude Code GitHub App to enable automated PR reviews and CI/CD workflows</td></tr>
+        <tr class="row-highlight"><td><code>--permission-mode plan</code></td><td>Not a slash command but included here for reference — launch Claude in Plan mode, where it can read and reason about your code but cannot write any files or run commands. Use <kbd>Shift+Tab</kbd> ×2 to enter plan mode during a live session.</td></tr>
+        <tr><td><code>/bug</code></td><td>Submit a bug report directly to Anthropic with context from your current session</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🎨 Custom Slash Commands</div></div>
+    <div class="block-body">
+      <p class="block-desc">You can create your own slash commands by placing Markdown files in <code>.claude/commands/</code> (project-specific, committed to git) or <code>~/.claude/commands/</code> (personal, available in all projects). The filename becomes the command name. They show up in <code>/help</code> just like the built-in commands.</p>
+      <table>
+        <tr><td><code>$ARGUMENTS</code></td><td>Captures everything typed after the command name, e.g. <code>/review 42</code> sets <code>$ARGUMENTS</code> to <code>42</code></td></tr>
+        <tr><td><code>$1, $2, ...</code></td><td>Positional arguments for more structured input</td></tr>
+        <tr><td><code>!`cmd`</code></td><td>Run a shell command and inline its output before Claude processes the prompt — great for injecting live context like git status</td></tr>
+        <tr><td><code>@filepath</code></td><td>Inline the contents of a file directly into the command's prompt</td></tr>
+      </table>
+      <pre><span class="cm"># .claude/commands/review.md — a project PR review command</span>
+---
+argument-hint: [pr-number]
+description: Review a pull request for security and style issues
+allowed-tools: Bash(git diff:*), Read
+---
+Review PR #$ARGUMENTS. Focus on security vulnerabilities,
+performance issues, and adherence to our coding standards.
+
+Current branch status: !`git status`
+Recent changes: !`git diff HEAD`
+
+<span class="cm"># Usage: type /review 42 in a session</span></pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ INPUT MODES ══ -->
+<div class="section">
+  <div class="section-title">Input Modes &amp; Shortcuts</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🔄 Session Modes — Shift+Tab</div></div>
+    <div class="block-body">
+      <p class="block-desc">Pressing <kbd>Shift+Tab</kbd> cycles through three operating modes that change how aggressively Claude acts. You can also jump to a specific mode directly.</p>
+      <div class="mode-row">
+        <div class="mode-label"><span class="tag tag-info">Default</span></div>
+        <div class="mode-desc">Normal interactive mode. Claude will ask for your approval before making any file changes or running commands.</div>
+      </div>
+      <div class="mode-row">
+        <div class="mode-label"><span class="tag tag-green">⏵⏵ Accept Edits</span></div>
+        <div class="mode-desc">Claude automatically accepts all file changes without prompting. Best used alongside frequent git commits so you have checkpoints to revert to. Note: this is not the same as <code>--dangerously-skip-permissions</code> — it still respects your allowed/denied tool settings.</div>
+      </div>
+      <div class="mode-row">
+        <div class="mode-label"><span class="tag tag-purple">⏸ Plan Mode</span></div>
+        <div class="mode-desc">Read-only mode. Claude can read files, search code, and reason about your codebase — but it cannot write, edit, or execute anything. It will tell you exactly what it <em>would</em> do, letting you review the plan before committing. Great for exploring unfamiliar code or reviewing large refactors before any changes are made.</div>
+      </div>
+      <pre><span class="cm"># Enter plan mode at launch with a flag</span>
+claude --permission-mode plan "Walk me through what you'd change in the auth module"
+
+<span class="cm"># Or press Shift+Tab twice during a session to jump straight into plan mode</span>
+<span class="cm"># Press Shift+Tab again to exit back to default mode</span></pre>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">💬 In-Prompt Special Characters</div></div>
+    <div class="block-body">
+      <p class="block-desc">These characters have special meaning when typed at the start of a line in the Claude Code prompt. They give you shortcuts to shell access, file references, and memory — without having to phrase everything as a question to Claude.</p>
+      <table>
+        <tr><td><code>!</code></td><td>Run a shell command directly, bypassing Claude entirely. Faster and cheaper for one-off terminal tasks like <code>! git status</code> or <code>! npm test</code>.</td></tr>
+        <tr><td><code>@filepath</code></td><td>Reference a file or directory in your prompt. Claude will read its contents inline. Tab autocomplete works here.</td></tr>
+        <tr><td><code>#</code></td><td>Add a note to your <code>CLAUDE.md</code> memory file on the fly, e.g. <code># always use 2-space indentation</code></td></tr>
+        <tr><td><code>\</code></td><td>Insert a newline in your prompt without submitting it — for writing multi-line messages</td></tr>
+      </table>
+      <pre><span class="cm"># Shell shortcut — runs directly, no Claude involved</span>
+! git status
+! ls -la
+! npm run build
+
+<span class="cm"># File references in a prompt</span>
+Can you refactor @src/auth/login.ts to use async/await?
+Compare the implementations in @src/old.js and @src/new.js
+Update all test files matching @src/**/*.test.ts
+
+<span class="cm"># Add a persistent rule to memory</span>
+# always add JSDoc comments to exported functions</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ CONFIGURATION ══ -->
+<div class="section">
+  <div class="section-title">Configuration</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">⚙️ config Commands</div></div>
+    <div class="block-body">
+      <p class="block-desc">The <code>claude config</code> commands let you read and write persistent settings from the terminal. These changes are saved to your settings files and apply to future sessions.</p>
+      <pre>claude config list               <span class="cm"># Print all current settings</span>
+claude config get &lt;key&gt;          <span class="cm"># Get the value of a specific setting</span>
+claude config set &lt;key&gt; &lt;value&gt;  <span class="cm"># Set a value</span>
+claude config add &lt;key&gt; &lt;value&gt;  <span class="cm"># Add a value to a list setting</span>
+claude config remove &lt;key&gt; &lt;val&gt; <span class="cm"># Remove a value from a list setting</span></pre>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📂 Settings File Priority</div></div>
+    <div class="block-body">
+      <p class="block-desc">Claude Code loads settings from multiple files and merges them in priority order. Higher priority settings override lower ones. This lets you set global defaults as a user, override them per-project, and further override them locally without touching shared files.</p>
+      <table>
+        <tr><td><span class="tag tag-danger">1 – Highest</span></td><td><code>/etc/claude-code/managed-settings.json</code> — Enterprise-managed, applies to all users on the machine</td></tr>
+        <tr><td><span class="tag tag-purple">2</span></td><td><code>.claude/settings.local.json</code> — Your personal project overrides. Gitignored, never shared with teammates.</td></tr>
+        <tr><td><span class="tag tag-info">3</span></td><td><code>.claude/settings.json</code> — Project-level settings committed to the repo and shared with your team</td></tr>
+        <tr><td><span class="tag tag-green">4 – Lowest</span></td><td><code>~/.claude/settings.json</code> — Your personal global defaults, applied across all projects</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📝 CLAUDE.md Memory Files</div></div>
+    <div class="block-body">
+      <p class="block-desc">Claude automatically reads <code>CLAUDE.md</code> files at startup to load persistent context — things like coding conventions, build commands, architecture notes, and team preferences. Use <code>/init</code> to generate one for a new project, <code>/memory</code> to edit it during a session, or the <code>#</code> prefix in a prompt to add a quick note on the fly.</p>
+      <table>
+        <tr><td><code>~/.claude/CLAUDE.md</code></td><td>Global memory — applies to every project on your machine</td></tr>
+        <tr><td><code>./CLAUDE.md</code></td><td>Project root memory — the main file for project-wide context</td></tr>
+        <tr><td><code>.claude/CLAUDE.md</code></td><td>Alternative project location inside the <code>.claude/</code> directory</td></tr>
+        <tr><td><code>./subdir/CLAUDE.md</code></td><td>Subdirectory-specific instructions, e.g. for a particular module or package</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🌍 Environment Variables</div></div>
+    <div class="block-body">
+      <table>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Your API key — required if you're not using a subscription-based login</td></tr>
+        <tr><td><code>ANTHROPIC_MODEL</code></td><td>Set a default model for all sessions without specifying it every time</td></tr>
+        <tr><td><code>CLAUDE_CODE_ENABLE_TELEMETRY</code></td><td>Set to <code>0</code> to disable usage telemetry</td></tr>
+        <tr><td><code>MAX_THINKING_TOKENS</code></td><td>Cap the number of tokens Claude can use for extended thinking</td></tr>
+        <tr><td><code>SLASH_COMMAND_TOOL_CHAR_BUDGET</code></td><td>Override the character budget for skill descriptions loaded into context</td></tr>
+        <tr><td><code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code></td><td>Route Claude Code's network requests through a proxy</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🪝 Hooks</div></div>
+    <div class="block-body">
+      <p class="block-desc">Hooks let you run shell commands automatically when Claude does certain things — for example, auto-formatting a file every time Claude writes to it, or running a linter after any tool use. Configure them interactively with <code>/hooks</code> or directly in <code>settings.json</code>.</p>
+      <table>
+        <tr><td><code>PreToolUse</code></td><td>Runs before a tool executes — can block the action if the command exits non-zero</td></tr>
+        <tr><td><code>PostToolUse</code></td><td>Runs after a tool executes — good for auto-formatting or validation</td></tr>
+        <tr><td><code>UserPromptSubmit</code></td><td>Runs before Claude processes your input</td></tr>
+        <tr><td><code>SessionStart</code></td><td>Runs once when a new session begins</td></tr>
+      </table>
+      <pre><span class="cm"># settings.json — auto-run Black formatter whenever Claude writes a .py file</span>
+"hooks": {
+  "PostToolUse": [{
+    "matcher": "Write(*.py)",
+    "hooks": [{
+      "type": "command",
+      "command": "python -m black \"$file\""
+    }]
+  }]
+}</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ TOOLS & PERMISSIONS ══ -->
+<div class="section">
+  <div class="section-title">Tools &amp; Permissions</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🛠️ Built-in Tool Names</div></div>
+    <div class="block-body">
+      <p class="block-desc">These are the names you use in <code>--allowedTools</code>, <code>--disallowedTools</code>, <code>--tools</code>, and in your <code>settings.json</code> permissions config. You can use wildcards like <code>Bash(git *)</code> to match a subset of commands.</p>
+      <table>
+        <tr><td><code>Read</code></td><td>Read the contents of files</td></tr>
+        <tr><td><code>Edit</code></td><td>Make changes to existing files</td></tr>
+        <tr><td><code>Write</code></td><td>Create new files or overwrite existing ones</td></tr>
+        <tr><td><code>Bash</code></td><td>Execute any shell command</td></tr>
+        <tr><td><code>Bash(cmd:*)</code></td><td>Allow only shell commands matching this pattern, e.g. <code>Bash(git *)</code> allows all git commands</td></tr>
+        <tr><td><code>Grep</code></td><td>Search for patterns inside file contents</td></tr>
+        <tr><td><code>Glob</code></td><td>Find files matching a glob pattern</td></tr>
+        <tr><td><code>Skill</code></td><td>Invoke any skill</td></tr>
+        <tr><td><code>Skill(name)</code></td><td>Allow only the exact skill named <code>name</code></td></tr>
+        <tr><td><code>Skill(name *)</code></td><td>Allow any skill whose name starts with this prefix</td></tr>
+        <tr><td><code>mcp__&lt;name&gt;</code></td><td>A tool provided by a connected MCP server</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">⛔ Permission Patterns in settings.json</div></div>
+    <div class="block-body">
+      <p class="block-desc">You can bake allowed and denied tools directly into your settings files so you don't have to pass flags every time. Path patterns like <code>Write(src/**)</code> let you scope permissions to specific directories.</p>
+      <pre>"permissions": {
+  "allowedTools": [
+    "Read",
+    "Write(src/**)",    <span class="cm">// writes allowed only inside src/</span>
+    "Bash(git *)",      <span class="cm">// all git commands allowed</span>
+    "Bash(npm *)"       <span class="cm">// all npm commands allowed</span>
+  ],
+  "deny": [
+    "Read(.env*)",                  <span class="cm">// never read .env files</span>
+    "Write(production.config.*)",   <span class="cm">// never touch production config</span>
+    "Bash(rm *)",                   <span class="cm">// no deletions</span>
+    "Bash(sudo *)"                  <span class="cm">// no sudo</span>
+  ]
+}</pre>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🔌 MCP Integration</div></div>
+    <div class="block-body">
+      <p class="block-desc">MCP (Model Context Protocol) lets you extend Claude with external tools — things like Google Drive, Slack, Jira, GitHub, or your own internal APIs. Once a server is connected, its tools show up automatically and Claude can call them just like built-in tools.</p>
+      <pre><span class="cm"># Add a new MCP server (check your MCP tool's docs for exact args)</span>
+claude mcp add my-server -e API_KEY=your_key -- /path/to/server
+
+<span class="cm"># Load MCP servers from a config file at launch</span>
+claude --mcp-config ./mcp.json
+
+<span class="cm"># Only use the servers in the config file, ignore everything else</span>
+claude --strict-mcp-config --mcp-config ./mcp.json
+
+<span class="cm"># Manage MCP servers during a live session</span>
+/mcp</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ ADVANCED ══ -->
+<div class="section">
+  <div class="section-title">Advanced Features</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">⏪ Checkpointing &amp; Rewind</div></div>
+    <div class="block-body">
+      <p class="block-desc">Claude automatically tracks every file change it makes during a session. If something goes wrong, you can rewind to any previous state without losing work. The rewind menu shows a history of checkpoints you can restore to with a single selection.</p>
+      <table>
+        <tr><td><kbd>Esc</kbd> <kbd>Esc</kbd></td><td>Open the rewind menu</td></tr>
+        <tr><td><code>/rewind</code></td><td>Same thing via slash command</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">Best practice: run in Accept Edits mode and commit to git frequently. That gives you both Claude's checkpoints and git history to recover from.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">🧠 Extended Thinking</div></div>
+    <div class="block-body">
+      <p class="block-desc">Extended thinking lets Claude reason through complex problems step-by-step before responding. It uses additional "thinking tokens" which are billed separately. Saying "think harder" in a prompt does nothing — you need to enable it with the toggle or via config.</p>
+      <table>
+        <tr><td><kbd>Tab</kbd></td><td>Toggle extended thinking on or off during a REPL session</td></tr>
+        <tr><td><kbd>Option+T</kbd> / <kbd>Alt+T</kbd></td><td>Toggle thinking (macOS / Windows+Linux)</td></tr>
+        <tr><td><code>/config</code></td><td>Set thinking as your default — persists across future sessions</td></tr>
+        <tr><td><code>MAX_THINKING_TOKENS</code></td><td>Environment variable to cap the token budget for thinking</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📦 Skills</div></div>
+    <div class="block-body">
+      <p class="block-desc">Skills are Markdown files that teach Claude how to handle specific tasks. Unlike slash commands (which you invoke manually), Claude can auto-detect when a skill is relevant and load it automatically. They live in <code>.claude/skills/skill-name/SKILL.md</code>. The filename also becomes a callable slash command.</p>
+      <pre>---
+name: code-reviewer
+description: Review code for quality issues. Use after any significant changes.
+allowed-tools: Read, Grep, Glob
+---
+
+When reviewing code, check for:
+1. Code organisation and readability
+2. Error handling and edge cases
+3. Security vulnerabilities
+4. Test coverage gaps</pre>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">Skills in <code>.claude/commands/</code> and <code>.claude/skills/</code> are equivalent — skills just add auto-invocation and the ability to bundle supporting files alongside the instructions.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">💡 Common Workflow Recipes</div></div>
+    <div class="block-body">
+      <pre><span class="cm"># ── New project setup ──────────────────────────────</span>
+> /init          <span class="cm"># Generate CLAUDE.md from the repo structure</span>
+> /model sonnet  <span class="cm"># Pick your default model</span>
+> /config        <span class="cm"># Tune permissions and preferences</span>
+
+<span class="cm"># ── Mid-session context management ─────────────────</span>
+> /cost          <span class="cm"># Check how many tokens you've spent</span>
+> /compact       <span class="cm"># Compress history when context fills up (&gt;60%)</span>
+> /context       <span class="cm"># Verify what context was preserved after compact</span>
+
+<span class="cm"># ── Troubleshooting ─────────────────────────────────</span>
+> /doctor        <span class="cm"># Run install health checks</span>
+> /logout        <span class="cm"># Sign out</span>
+> /login         <span class="cm"># Re-authenticate</span>
+
+<span class="cm"># ── Multi-repo monorepo access ──────────────────────</span>
+claude --add-dir ../frontend \
+       --add-dir ../backend \
+       --add-dir ../shared
+
+<span class="cm"># ── CI/CD automated code review ─────────────────────</span>
+claude -p "Review this PR for issues" \
+  --allowedTools "Read,Grep,Glob" \
+  --output-format json > review.json
+
+<span class="cm"># ── Read-only security audit ────────────────────────</span>
+claude -p "Audit this codebase for vulnerabilities" \
+  --tools "Read,Grep,Glob" \
+  --output-format json > audit.json
+
+<span class="cm"># ── Debug a failing build with full logging ──────────</span>
+claude --verbose --debug "api,hooks" \
+  "Why is my build failing?"</pre>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ TIPS ══ -->
+<div class="section">
+  <div class="section-title">Tips &amp; Official Docs</div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">⚠️ Tips &amp; Gotchas</div></div>
+    <div class="block-body">
+      <table>
+        <tr><td style="width:4%;white-space:nowrap;">💡</td><td>Run <code>/init</code> once per project. The generated <code>CLAUDE.md</code> gives Claude context every session without you having to re-explain the codebase.</td></tr>
+        <tr><td>💡</td><td>Always prefer <code>--append-system-prompt</code> over <code>--system-prompt</code>. The latter removes all of Claude's built-in instructions — most of the time that's not what you want.</td></tr>
+        <tr><td>💡</td><td><code>--dangerously-skip-permissions</code> is only safe in a fully sandboxed environment with no internet access. Don't use it on your dev machine.</td></tr>
+        <tr><td>💡</td><td>Run <code>/compact</code> when context exceeds ~60% to keep responses fast and coherent. Use <code>/clear</code> instead if the accumulated context is no longer relevant to what you're doing.</td></tr>
+        <tr><td>💡</td><td>In Accept Edits mode, commit to git frequently. Claude's checkpoints (Esc+Esc) and git history together give you a very safe recovery net.</td></tr>
+        <tr><td>💡</td><td>Use the <code>!</code> prefix for quick shell commands. It's instantaneous and doesn't cost any tokens — no need to ask Claude to run <code>git status</code> for you.</td></tr>
+        <tr><td>💡</td><td>Start a fresh session for each distinct task. Carrying a long conversation history into an unrelated task wastes tokens and can confuse Claude's context.</td></tr>
+        <tr><td>💡</td><td>"Think harder" in a prompt does not actually allocate more thinking tokens. Use the <kbd>Tab</kbd> toggle or <code>/config</code> to enable extended thinking properly.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header"><div class="block-title">📚 Official Documentation</div></div>
+    <div class="block-body">
+      <table>
+        <tr><td><span class="tag tag-info">CLI Reference</span></td><td><code>code.claude.com/docs/en/cli-reference</code></td></tr>
+        <tr><td><span class="tag tag-info">Interactive Mode</span></td><td><code>code.claude.com/docs/en/interactive-mode</code></td></tr>
+        <tr><td><span class="tag tag-info">Slash Commands</span></td><td><code>code.claude.com/docs/en/slash-commands</code></td></tr>
+        <tr><td><span class="tag tag-info">MCP</span></td><td><code>code.claude.com/docs/en/mcp</code></td></tr>
+        <tr><td><span class="tag tag-info">Settings</span></td><td><code>code.claude.com/docs/en/settings</code></td></tr>
+        <tr><td><span class="tag tag-info">Subagents</span></td><td><code>code.claude.com/docs/en/sub-agents</code></td></tr>
+        <tr><td><span class="tag tag-info">Hooks</span></td><td><code>code.claude.com/docs/en/hooks</code></td></tr>
+        <tr><td><span class="tag tag-info">Skills</span></td><td><code>code.claude.com/docs/en/skills</code></td></tr>
+        <tr><td><span class="tag tag-info">Checkpointing</span></td><td><code>code.claude.com/docs/en/checkpointing</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+
+<div class="footer">
+  SOURCE: code.claude.com/docs · Feb 2026 · Claude Code CLI Cheatsheet<br>
+  Run <code style="background:transparent;border:none;">/help</code> in any session for the definitive list on your installed version
+</div>
+
+</div><!-- /page -->
+</body>
+</html>
